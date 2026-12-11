@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睛彩守護｜全方位護眼衛教互動百科</title>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind 自訂色票與字體設定 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        rosePetal: {
+                            50: '#FFF5F7',
+                            100: '#FFE4EA',
+                            200: '#FECDD8',
+                            300: '#FDA4BA',
+                            400: '#FB7196',
+                            500: '#F43F72',
+                            600: '#E11D58',
+                            700: '#BE1248',
+                            800: '#9F1240',
+                            900: '#4C1D2E', // 深莓果文字主色，高對比易閱讀
+                        },
+                        creamPeach: '#FFF9F5',
+                        milkTea: '#F8EAE6',
+                    },
+                    boxShadow: {
+                        'soft-pink': '0 10px 30px -5px rgba(244, 63, 114, 0.12)',
+                        'card-hover': '0 20px 35px -10px rgba(225, 29, 88, 0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂平滑動畫與微互動樣式 */
+        body {
+            background-color: #FFF9F5;
+            color: #4C1D2E;
+            overflow-x: hidden;
+        }
+
+        /* 濾藍光護眼模式覆蓋層 */
+        #blue-light-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(255, 175, 75, 0.18);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        #blue-light-overlay.active {
+            opacity: 1;
+        }
+
+        /* 卡片微幅上浮效果 */
+        .edu-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .edu-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* 阿姆斯勒方格波浪扭曲模擬特效 */
+        @keyframes macularDistort {
+            0%, 100% { transform: scale(1) skew(0deg, 0deg); filter: blur(0px); }
+            25% { transform: scale(1.03) skew(2deg, -1deg); filter: blur(0.8px); }
+            50% { transform: scale(0.98) skew(-2deg, 1.5deg); filter: blur(1.2px); }
+            75% { transform: scale(1.02) skew(1deg, 1deg); filter: blur(0.6px); }
+        }
+        .amsler-distorted {
+            animation: macularDistort 4s infinite ease-in-out;
+        }
+
+        /* 自訂捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF5F7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FDA4BA;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FB7196;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rosePetal-200 selection:text-rosePetal-900">
+
+    <!-- 全域濾藍光暖色濾鏡覆蓋層 -->
+    <div id="blue-light-overlay" aria-hidden="true"></div>
+
+    <!-- 自訂非阻塞式提示 Toast 訊息框 -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 20-20-20 時間到溫馨提醒 Modal -->
+    <div id="timer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rosePetal-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-2 border-rosePetal-200 transform transition-all scale-100">
+            <div class="w-20 h-20 mx-auto bg-rosePetal-100 text-rosePetal-600 rounded-full flex items-center justify-center text-4xl mb-4 animate-bounce">
+                🌸
+            </div>
+            <h3 class="text-2xl font-bold text-rosePetal-900 mb-2">該讓眼睛休息一下囉！</h3>
+            <p class="text-rosePetal-800/80 mb-5 leading-relaxed">
+                你已經專注用眼一段時間了！現在請把視線移開螢幕，看向 <strong class="text-rosePetal-600">20 英尺（約 6 公尺）</strong> 外的遠方景物，放鬆睫狀肌 <strong class="text-rosePetal-600">20 秒</strong> 吧！
+            </p>
+            <div class="bg-rosePetal-50 rounded-2xl p-4 mb-6 border border-rosePetal-100">
+                <span class="text-xs uppercase tracking-wider text-rosePetal-500 font-semibold block mb-1">遠眺放鬆倒數</span>
+                <span id="rest-countdown" class="text-3xl font-bold text-rosePetal-600">20</span>
+                <span class="text-sm text-rosePetal-700"> 秒</span>
+            </div>
+            <button onclick="closeTimerModal()" class="w-full py-3.5 px-6 bg-gradient-to-r from-rosePetal-500 to-rosePetal-400 hover:from-rosePetal-600 hover:to-rosePetal-500 text-white font-semibold rounded-2xl shadow-md transition active:scale-95">
+                我完成遠眺休息了！
+            </button>
+        </div>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-rosePetal-100 shadow-sm">
+                <!-- 手機版快速導覽列 -->
+                <div class="md:hidden flex overflow-x-auto gap-2 px-4 py-2 bg-rosePetal-50/90 border-t border-rosePetal-100 text-xs font-medium whitespace-nowrap">
+                    <a href="#encyclopedia" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">📚 百科圖鑑</a>
+                    <a href="#toolkit" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">⏰ 護眼工具</a>
+                    <a href="#smart-care" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">🩺 智慧照護</a>
+                    <a href="#vision-test" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">👁️ 視覺檢測</a>
+                    <a href="#nutrition" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">🥗 營養檢核</a>
+                </div>
+                    <div>
+                        <span class="font-bold text-lg sm:text-xl tracking-tight text-rosePetal-900 block leading-none">睛彩守護</span>
+                        <span class="text-xs text-rosePetal-500 font-medium">全方位護眼衛教互動百科</span>
+                    </div>
+                </a>
+
+                <!-- 桌面版導覽連結 -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-rosePetal-800">
+                    <a href="#encyclopedia" class="hover:text-rosePetal-500 transition py-2">全眼疾百科</a>
+                    <a href="#smart-care" class="hover:text-rosePetal-500 transition py-2">智慧照護</a>
+                    <a href="#toolkit" class="hover:text-rosePetal-500 transition py-2">護眼工具箱</a>
+                    <a href="#vision-test" class="hover:text-rosePetal-500 transition py-2">互動視覺檢測</a>
+                    <a href="#nutrition" class="hover:text-rosePetal-500 transition py-2">營養與習慣檢核</a>
+                </nav>
+
+                <!-- 右側一鍵濾藍光按鈕 -->
+                <div class="flex items-center gap-2">
+                    <button id="blue-light-btn" onclick="toggleBlueLightFilter()" class="flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-rosePetal-100 text-rosePetal-700 hover:bg-rosePetal-200 border border-rosePetal-200 transition shadow-sm active:scale-95">
+                        <i id="blue-light-icon" class="fa-solid fa-sun text-amber-500"></i>
+                        <span id="blue-light-text">開啟暖色護眼</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 手機版快速導覽列 -->
+        <div class="md:hidden flex overflow-x-auto gap-2 px-4 py-2 bg-rosePetal-50/90 border-t border-rosePetal-100 text-xs font-medium whitespace-nowrap">
+            <a href="#encyclopedia" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">📚 百科圖鑑</a>
+            <a href="#toolkit" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">⏰ 護眼工具</a>
+            <a href="#vision-test" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">👁️ 視覺檢測</a>
+            <a href="#nutrition" class="px-3 py-1.5 rounded-full bg-white text-rosePetal-700 shadow-xs">🥗 營養檢核</a>
+        </div>
+    </header>
+
+    <!-- Hero 主視覺區塊 -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-rosePetal-100/70 via-rosePetal-50/60 to-creamPeach pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <!-- 裝飾圓形光暈 -->
+        <div class="absolute -top-24 -right-24 w-80 h-80 bg-rosePetal-200/40 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-32 -left-20 w-72 h-72 bg-pink-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-rosePetal-200 text-rosePetal-600 text-xs sm:text-sm font-semibold mb-5 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-rosePetal-500 animate-ping"></span>
+                        視覺保健・臨床衛教・互動體驗
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-rosePetal-900 leading-tight mb-5">
+                        用溫柔的科學知識，<br>
+                        守護靈魂之窗的<span class="text-transparent bg-clip-text bg-gradient-to-r from-rosePetal-600 to-pink-500">清晰與明亮</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-rosePetal-800/80 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        從眼球解剖構造、常見眼科疾病警訊，到 20-20-20 護眼計時、阿姆斯勒方格黃斑部檢測與護眼營養指南，帶你全方位掌握現代人必備的視覺健康知識。
+                    </p>
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4">
+                        <a href="#encyclopedia" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white font-semibold shadow-soft-pink transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-book-medical"></i> 探索眼睛百科
+                        </a>
+                        <a href="#vision-test" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-rosePetal-50 text-rosePetal-700 font-semibold border border-rosePetal-200 shadow-xs transition flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-rosePetal-500"></i> 體驗視覺互動測驗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 右側互動眼球構造概念插畫卡片 -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-bold text-rosePetal-800"><i class="fa-solid fa-microscope text-rosePetal-500 mr-1.5"></i>眼球光學成像速覽</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 font-medium">點擊部位查看功能</span>
+                        </div>
+                        
+                        <!-- 互動式 SVG 眼球切面圖 -->
+                        <div class="relative w-full aspect-[16/10] bg-rosePetal-50/70 rounded-2xl p-3 flex items-center justify-center border border-rosePetal-100 mb-4">
+                            <svg viewBox="0 0 360 200" class="w-full h-full max-h-52">
+                                <!-- 光線路徑 -->
+                                <line x1="10" y1="75" x2="95" y2="90" stroke="#FDA4BA" stroke-width="2" stroke-dasharray="4 3" />
+                                <line x1="10" y1="125" x2="95" y2="110" stroke="#FDA4BA" stroke-width="2" stroke-dasharray="4 3" />
+                                <line x1="125" y1="82" x2="292" y2="100" stroke="#F43F72" stroke-width="2" />
+                                <line x1="125" y1="118" x2="292" y2="100" stroke="#F43F72" stroke-width="2" />
+
+                                <!-- 眼球主體外輪廓 (鞏膜) -->
+                                <circle cx="195" cy="100" r="82" fill="#FFF" stroke="#FDA4BA" stroke-width="5" />
+                                <!-- 視網膜內壁 -->
+                                <path d="M 155 28 A 76 76 0 1 1 155 172" fill="none" stroke="#FB7196" stroke-width="5" stroke-linecap="round" class="cursor-pointer hover:stroke-rosePetal-600 transition" onclick="selectEyePart('retina')" />
+                                
+                                <!-- 黃斑部高光點 -->
+                                <circle cx="271" cy="100" r="8" fill="#F43F72" class="cursor-pointer animate-pulse" onclick="selectEyePart('macula')" />
+                                
+                                <!-- 視神經出口 -->
+                                <path d="M 268 128 L 330 142 L 330 158 L 262 142 Z" fill="#FECDD8" stroke="#FB7196" stroke-width="2" />
+
+                                <!-- 角膜 (前凸透明層) -->
+                                <path d="M 118 52 Q 80 100 118 148" fill="#FFE4EA" fill-opacity="0.6" stroke="#E11D58" stroke-width="4" class="cursor-pointer hover:stroke-rosePetal-700 transition" onclick="selectEyePart('cornea')" />
+
+                                <!-- 水晶體 (雙凸透鏡) -->
+                                <ellipse cx="132" cy="100" rx="12" ry="32" fill="#FECDD8" stroke="#E11D58" stroke-width="2.5" class="cursor-pointer hover:fill-rosePetal-300 transition" onclick="selectEyePart('lens')" />
+
+                                <!-- 標籤指示點 -->
+                                <text x="42" y="45" fill="#9F1240" font-size="11" font-weight="bold" class="cursor-pointer" onclick="selectEyePart('cornea')">① 角膜</text>
+                                <text x="122" y="30" fill="#9F1240" font-size="11" font-weight="bold" class="cursor-pointer" onclick="selectEyePart('lens')">② 水晶體</text>
+                                <text x="220" y="22" fill="#9F1240" font-size="11" font-weight="bold" class="cursor-pointer" onclick="selectEyePart('retina')">③ 視網膜</text>
+                                <text x="285" y="95" fill="#E11D58" font-size="11" font-weight="bold" class="cursor-pointer" onclick="selectEyePart('macula')">④ 黃斑部</text>
+                            </svg>
+                        </div>
+
+                        <!-- 動態顯示選中部位說明 -->
+                        <div id="eye-part-info" class="bg-rosePetal-50 rounded-2xl p-4 border border-rosePetal-100 text-sm">
+                            <div class="font-bold text-rosePetal-700 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span id="part-title">④ 黃斑部（視覺最敏銳核心）</span>
+                            </div>
+                            <p id="part-desc" class="text-rosePetal-900/80 text-xs sm:text-sm leading-relaxed">
+                                位於視網膜正中央，富含葉黃素與高密度錐狀細胞，負責精細視覺、閱讀與色彩辨識。長期藍光與紫外線刺激易造成黃斑部退化。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 區塊一：【眼睛百科與常見眼疾圖鑑】 -->
+    <!-- ========================================================= -->
+    <section id="encyclopedia" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold tracking-wider uppercase mb-2">Section 01 ・ 一般民眾眼科全攻略</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-rosePetal-900 mb-3">眼睛百科與全科眼疾圖鑑</h2>
+            <p class="text-rosePetal-800/75 text-sm sm:text-base">
+                面向一般民眾整理從表層感染、眼瞼發炎、乾眼屈光，到視神經、水晶體、玻璃體與視網膜等各類常見眼科疾病，用白話說清楚「像什麼症狀」與「該怎麼辦」。
+            </p>
+        </div>
+
+        <!-- 主題分類切換按鈕 (Tabs) -->
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8" id="encyclopedia-tabs">
+            <button onclick="filterEncyclopedia('all', this)" class="tab-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-rosePetal-500 text-white shadow-sm transition">
+                全部主題 (8)
+            </button>
+            <button onclick="filterEncyclopedia('anatomy', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                🔬 眼球構造
+            </button>
+            <button onclick="filterEncyclopedia('dryeye', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                💧 乾眼與疲勞
+            </button>
+            <button onclick="filterEncyclopedia('infection', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                🦠 紅眼與眼瞼發炎
+            </button>
+            <button onclick="filterEncyclopedia('refraction', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                👓 屈光不正
+            </button>
+            <button onclick="filterEncyclopedia('lens-glaucoma', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                🌫️ 白內障與青光眼
+            </button>
+            <button onclick="filterEncyclopedia('retina', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                🕸️ 飛蚊與視網膜黃斑
+            </button>
+            <button onclick="filterEncyclopedia('hygiene', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rosePetal-700 border border-rosePetal-200 hover:bg-rosePetal-50 transition">
+                💄 隱眼與眼妝衛生
+            </button>
+        </div>
+
+        <!-- 百科卡片網格 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="encyclopedia-grid">
+            <!-- 由 JS 動態渲染精緻互動卡片 -->
+        </div>
+
+        <!-- 一般民眾快速分辨卡：常見「紅眼 / 模糊 / 飛蚊」怎麼區分？ -->
+        <div class="mt-12 bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 inline-block mb-1.5">📌 民眾日常自我對照表</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-rosePetal-900">眼睛出現這些狀況，可能是哪一類問題？</h3>
+                </div>
+                <span class="text-xs text-rosePetal-500 font-medium">僅供衛教參考，不取代醫師診斷</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-2xl p-4 bg-rosePetal-50/70 border border-rosePetal-100">
+                    <div class="font-bold text-rosePetal-700 text-sm sm:text-base mb-1.5">👁️‍🗨️ 眼睛紅、癢、分泌物多或眼皮長包</div>
+                    <p class="text-xs sm:text-sm text-rosePetal-900/85 leading-relaxed">
+                        常見於<strong>過敏性/感染性結膜炎</strong>、<strong>針眼（麥粒腫）</strong>或<strong>角膜炎</strong>。若伴隨怕光、劇烈眼痛、視力下降或戴隱形眼鏡，請儘速就醫。
+                    </p>
+                </div>
+                <div class="rounded-2xl p-4 bg-rosePetal-50/70 border border-rosePetal-100">
+                    <div class="font-bold text-rosePetal-700 text-sm sm:text-base mb-1.5">🌫️ 慢慢變模糊、怕光、視野縮小或中央扭曲</div>
+                    <p class="text-xs sm:text-sm text-rosePetal-900/85 leading-relaxed">
+                        可能是<strong>白內障</strong>（像隔著毛玻璃）、<strong>青光眼</strong>（周邊視野慢慢縮窄）、<strong>黃斑部病變</strong>（直線變波浪、中心暗點）或<strong>屈光/乾眼</strong>，建議安排完整眼科檢查。
+                    </p>
+                </div>
+                <div class="rounded-2xl p-4 bg-rosePetal-50/70 border border-rosePetal-100">
+                    <div class="font-bold text-rosePetal-700 text-sm sm:text-base mb-1.5">⚡ 突然大量飛蚊、閃光或像被黑幕遮住</div>
+                    <p class="text-xs sm:text-sm text-rosePetal-900/85 leading-relaxed">
+                        高度警覺<strong>玻璃體拉扯、視網膜裂孔或視網膜剝離</strong>！尤其高度近視或糖尿病患，遇到突發閃光、黑點暴增或黑幕遮擋，應<strong>立即就醫</strong>。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 區塊二：【護眼休息與舒緩工具箱】 -->
+    <!-- ========================================================= -->
+    <section id="toolkit" class="py-14 sm:py-20 bg-rosePetal-50/60 border-y border-rosePetal-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold tracking-wider uppercase mb-2">Section 02 ・ 實作護眼工具</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-rosePetal-900 mb-3">20-20-20 休息計時器與眨眼護眼操</h2>
+                <p class="text-rosePetal-800/75 text-sm sm:text-base">
+                    課堂現場或日常辦公都能立刻使用的放鬆工具：搭配 20-20-20 遠眺提醒與動態眼球伸展引導，舒緩睫狀肌緊繃與乾澀。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 20-20-20 護眼倒數計時器 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-rosePetal-900">⏰ 20-20-20 護眼倒數計時器</h3>
+                            <span id="timer-status" class="text-xs font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">準備開始專注</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-rosePetal-800/80 mb-6 leading-relaxed">
+                            每用眼 <strong>20 分鐘</strong>，注視 <strong>20 英尺（約 6 公尺）</strong> 外的景物至少 <strong>20 秒</strong>。可使用「10 秒演示」快速體驗提醒視窗！
+                        </p>
+                    </div>
+
+                    <div class="bg-rosePetal-50/80 rounded-3xl p-6 border border-rosePetal-100 text-center mb-6">
+                        <div id="timer-display" class="text-5xl sm:text-6xl font-bold font-mono text-rosePetal-600 tracking-wider mb-2">20:00</div>
+                        <p class="text-xs text-rosePetal-700/80">專注用眼倒數計時</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="startWorkTimer(1200)" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                            <i class="fa-solid fa-play mr-1"></i>開始 20 分鐘
+                        </button>
+                        <button onclick="startWorkTimer(10)" class="py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs sm:text-sm font-semibold transition active:scale-95">
+                            10 秒演示
+                        </button>
+                        <button onclick="resetWorkTimer()" class="py-3 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold transition active:scale-95">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 眨眼訓練與眼球放鬆操引導器 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-rosePetal-900">👁️ 眨眼訓練與眼球放鬆操</h3>
+                            <span id="exercise-step-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">尚未開始</span>
+                        </div>
+                        <p id="exercise-instruction" class="text-xs sm:text-sm text-rosePetal-800/80 mb-5 leading-relaxed">
+                            點擊下方按鈕，跟著動態眼球示範完成 5 步驟眨眼與眼球伸展訓練。
+                        </p>
+                    </div>
+
+                    <div class="bg-rosePetal-50/70 rounded-3xl p-4 border border-rosePetal-100 flex items-center justify-center mb-6">
+                        <svg viewBox="0 0 220 110" class="w-full max-w-[240px] h-28">
+                            <!-- 睜開眼睛外框 -->
+                            <path id="eye-outline" d="M 22 55 Q 110 5 198 55 Q 110 105 22 55 Z" fill="#FFFFFF" stroke="#E11D58" stroke-width="3.5" />
+                            <!-- 閉眼弧線 (預設隱藏) -->
+                            <path id="eye-closed-lid" d="M 22 55 Q 110 75 198 55" fill="none" stroke="#E11D58" stroke-width="4" stroke-linecap="round" class="hidden" />
+                            <!-- 眼球與瞳孔群組 -->
+                            <g id="eye-pupil-group" class="transition-transform duration-500 ease-out">
+                                <circle cx="110" cy="55" r="22" fill="#FECDD8" stroke="#FB7196" stroke-width="2.5" />
+                                <circle cx="110" cy="55" r="10" fill="#4C1D2E" />
+                                <circle cx="104" cy="49" r="3.5" fill="#FFFFFF" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <button id="btn-start-exercise" onclick="toggleEyeExercise()" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i class="fa-solid fa-wand-sparkles mr-1.5"></i>開始跟著做護眼操
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 區塊二點五：【智慧乾眼照護與眼科護理防呆站】 -->
+    <!-- ========================================================= -->
+    <section id="smart-care" class="py-14 sm:py-20 bg-gradient-to-b from-white via-rosePetal-50/50 to-creamPeach border-b border-rosePetal-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold tracking-wider uppercase mb-2">Section 02.5 ・ 智慧臨床照護</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-rosePetal-900 mb-3">AI 乾眼預警分析、護理防呆與回診小抄</h2>
+                <p class="text-rosePetal-800/75 text-sm sm:text-base">
+                    結合每日乾澀分數與點藥紀錄，自動揪出惡化時段、把關眼藥水開封效期與雙藥間隔，並在回診前生成醫師一眼看懂的三句話重點報告。
+                </p>
+            </div>
+
+            <!-- 上排：1. AI 乾眼惡化預警與時段分析 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink mb-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="px-3 py-0.5 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold">🤖 AI 時段分析引擎</span>
+                            <span class="text-xs text-rosePetal-500 font-medium">近 7 日乾澀不適分數（1~5分）與點藥紀錄</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-rosePetal-900">AI 乾眼惡化預警與時段分析</h3>
+                    </div>
+
+                    <!-- 快速新增紀錄 / 載入預設午後乾澀案例 -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadAfternoonDryPreset()" class="px-3.5 py-2 rounded-xl bg-rosePetal-50 hover:bg-rosePetal-100 text-rosePetal-700 border border-rosePetal-200 text-xs font-semibold transition active:scale-95">
+                            <i class="fa-solid fa-flask-vial mr-1 text-rosePetal-500"></i>載入「下午3點飆高」示範資料
+                        </button>
+                        <button onclick="resetDryLogsToBalanced()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold transition active:scale-95">
+                            重置為平穩紀錄
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- 左側：新增今日不適分數與點藥時間表單 (佔 5 欄) -->
+                    <div class="lg:col-span-5 bg-rosePetal-50/70 rounded-2xl p-5 border border-rosePetal-100">
+                        <h4 class="text-sm font-bold text-rosePetal-900 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square text-rosePetal-500"></i>新增一筆不適分數與點藥紀錄
+                        </h4>
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-rosePetal-800 mb-1">時段（0~23時）</label>
+                                <select id="dry-log-hour" class="w-full px-3 py-2 rounded-xl bg-white border border-rosePetal-200 text-sm text-rosePetal-900 focus:outline-none focus:border-rosePetal-400">
+                                    <option value="9">09:00 上午</option>
+                                    <option value="12">12:00 中午</option>
+                                    <option value="14">14:00 下午2點</option>
+                                    <option value="15" selected>15:00 下午3點</option>
+                                    <option value="18">18:00 傍晚</option>
+                                    <option value="21">21:00 晚間</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-rosePetal-800 mb-1">乾澀分數 (1~5分)</label>
+                                <select id="dry-log-score" class="w-full px-3 py-2 rounded-xl bg-white border border-rosePetal-200 text-sm text-rosePetal-900 focus:outline-none focus:border-rosePetal-400">
+                                    <option value="1">1 分（微感清新）</option>
+                                    <option value="2">2 分（輕微乾澀）</option>
+                                    <option value="3">3 分（明顯想眨眼）</option>
+                                    <option value="4" selected>4 分（乾澀刺痛）</option>
+                                    <option value="5">5 分（嚴重不適/畏光）</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-xs sm:text-sm text-rosePetal-900 mb-4 cursor-pointer select-none">
+                            <input id="dry-log-dropped" type="checkbox" checked class="w-4 h-4 accent-rosePetal-500 rounded">
+                            <span>此此時段有使用人工淚液 / 眼藥水</span>
+                        </label>
+                        <button onclick="addDryEyeLog()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition active:scale-95">
+                            <i class="fa-solid fa-plus mr-1"></i>加入紀錄並重新 AI 分析
+                        </button>
+
+                        <!-- 最近紀錄摘要清單 -->
+                        <div class="mt-4 pt-3 border-t border-rosePetal-200/70">
+                            <div class="flex justify-between items-center text-xs text-rosePetal-600 font-semibold mb-2">
+                                <span>已儲存紀錄筆數：<span id="dry-log-count">0</span> 筆</span>
+                                <span id="dry-avg-drops">近兩週日均點藥：0 次</span>
+                            </div>
+                            <div id="dry-log-recent-list" class="max-h-28 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                                <!-- 由 JS 動態渲染 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：時段乾澀分布長條圖 + AI 主動預警卡片 (佔 7 欄) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-rosePetal-50/50 rounded-2xl p-5 border border-rosePetal-100">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs sm:text-sm font-bold text-rosePetal-900">各時段平均乾澀分數分布</span>
+                                <span class="text-[11px] text-rosePetal-600 bg-white px-2.5 py-0.5 rounded-full border border-rosePetal-200">≥ 3.8 分標示為高風險時段</span>
+                            </div>
+                            <div id="hourly-chart-container" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-36 pt-4 px-1">
+                                <!-- 由 JS 動態渲染各時段長條圖 -->
+                            </div>
+                        </div>
+
+                        <!-- AI 主動預警提醒框 -->
+                        <div id="ai-dry-alert-box" class="rounded-2xl p-4 sm:p-5 border transition-all">
+                            <!-- 由 JS 動態生成預警或建議 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下排：2. 眼科護理「三道防呆機制」 + 3. AI 眼科回診小抄 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- 2. 眼科護理「三道防呆機制」 (佔 7 欄) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold">🛡️ 用藥安全防呆站</span>
+                            <i class="fa-solid fa-shield-heart text-rosePetal-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-rosePetal-900 mb-2">眼科護理「三道防呆機制」</h3>
+                        <p class="text-xs sm:text-sm text-rosePetal-800/80 mb-6 leading-relaxed">
+                            眼藥水開封後效期有限，且同時點多種藥水需間隔足夠時間避免藥效互相稀釋。下方整合<strong>開封 28 天紅燈警示</strong>、<strong>雙藥水 5 分鐘間隔倒數</strong>與<strong>壓迫鼻淚管 1 分鐘衛教</strong>。
+                        </p>
+
+                        <!-- 防呆一：開封 28 天過期紅燈檢查 -->
+                        <div class="bg-rosePetal-50/70 rounded-2xl p-4 sm:p-5 border border-rosePetal-100 mb-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                                <h4 class="text-sm sm:text-base font-bold text-rosePetal-900">① 開封 28 天效期防呆紅燈</h4>
+                                <div class="flex gap-1.5">
+                                    <button onclick="setOpenDateDaysAgo(32)" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">模擬開封 32 天</button>
+                                    <button onclick="setOpenDateDaysAgo(10)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-semibold transition">模擬開封 10 天</button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
+                                <label class="text-xs font-semibold text-rosePetal-800 whitespace-nowrap">眼藥水開封日期：</label>
+                                <input id="eyedrop-open-date" type="date" onchange="checkEyedropExpiry()" class="px-3 py-2 rounded-xl bg-white border border-rosePetal-200 text-sm text-rosePetal-900 focus:outline-none focus:border-rosePetal-400">
+                                <span id="eyedrop-days-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-rosePetal-200 text-rosePetal-700">已開封 0 天</span>
+                            </div>
+
+                            <!-- 紅燈警告 / 安全提示 Banner -->
+                            <div id="eyedrop-expiry-alert" class="rounded-xl p-3.5 text-xs sm:text-sm font-medium flex items-start gap-2.5 border">
+                                <!-- 由 JS 動態更新 -->
+                            </div>
+                        </div>
+
+                        <!-- 防呆二 & 三：雙藥水 5 分鐘間隔倒數 + 輕壓鼻淚管 1 分鐘衛教 -->
+                        <div class="bg-rosePetal-50/70 rounded-2xl p-4 sm:p-5 border border-rosePetal-100">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="text-sm sm:text-base font-bold text-rosePetal-900">② 雙藥水 5 分鐘間隔倒數 &amp; ③ 鼻淚管按壓衛教</h4>
+                                <span id="dual-drop-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">尚未點第一瓶</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                                <!-- 5 分鐘倒數控制區 -->
+                                <div class="sm:col-span-6 bg-white rounded-2xl p-4 border border-rosePetal-100 text-center">
+                                    <div class="text-xs text-rosePetal-500 font-semibold mb-1">第二瓶眼藥水間隔倒數</div>
+                                    <div id="dual-drop-timer" class="text-3xl font-bold font-mono text-rosePetal-700 mb-2">05:00</div>
+                                    <div class="flex justify-center gap-2">
+                                        <button id="btn-first-drop" onclick="startDualDropInterval(300)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white text-xs font-semibold shadow-xs transition active:scale-95">
+                                            <i class="fa-solid fa-droplet mr-1"></i>點完第一瓶（啟動5分）
+                                        </button>
+                                        <button onclick="startDualDropInterval(10)" class="px-2.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition" title="課堂快速演示">
+                                            10秒演示
+                                        </button>
+                                        <button onclick="resetDualDropInterval()" class="px-2.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold transition">
+                                            <i class="fa-solid fa-rotate-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 正確點眼衛教圖示：輕壓鼻淚管 1 分鐘 -->
+                                <div class="sm:col-span-6 bg-white rounded-2xl p-4 border border-rosePetal-100 flex items-center gap-3">
+                                    <svg viewBox="0 0 90 90" class="w-20 h-20 shrink-0">
+                                        <!-- 臉部側輪廓與鼻樑 -->
+                                        <path d="M 22 16 Q 48 16 54 44 L 66 52 L 52 58 Q 50 74 34 78" fill="#FFF5F7" stroke="#E11D58" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        <!-- 眼睛 -->
+                                        <ellipse cx="38" cy="40" rx="9" ry="5" fill="#FFFFFF" stroke="#9F1240" stroke-width="2" />
+                                        <circle cx="38" cy="40" r="2.5" fill="#4C1D2E" />
+                                        <!-- 鼻淚管位置高光 (內眼角與鼻樑交界處) -->
+                                        <circle cx="48" cy="44" r="5" fill="#F43F72" fill-opacity="0.3" stroke="#E11D58" stroke-width="1.5" stroke-dasharray="2 1.5" />
+                                        <!-- 手指輕壓示意 -->
+                                        <path d="M 68 24 Q 54 34 49 43" fill="none" stroke="#FB7196" stroke-width="6" stroke-linecap="round" />
+                                        <circle cx="49" cy="43" r="3" fill="#BE1248" />
+                                    </svg>
+                                    <div class="text-xs text-rosePetal-900/85 leading-relaxed">
+                                        <div class="font-bold text-rosePetal-700 mb-1">💡 閉眼輕壓鼻淚管 1 分鐘</div>
+                                        點完藥水後輕閉雙眼，以指腹輕壓<strong>內眼角與鼻樑交界處</strong>約 1 分鐘，可減少藥水流入鼻腔苦澀並提高眼部吸收率。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. AI 眼科回診小抄 (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">📋 醫師溝通神隊友</span>
+                            <i class="fa-solid fa-user-doctor text-rosePetal-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-rosePetal-900 mb-2">AI 眼科回診小抄</h3>
+                        <p class="text-xs sm:text-sm text-rosePetal-800/80 mb-5 leading-relaxed">
+                            自動將你的人工淚液使用頻率、乾澀度變化曲線與防呆狀態，濃縮成<strong>精準 3 句話摘要</strong>，看診時直接給眼科醫師看！
+                        </p>
+
+                        <!-- 三句話回診小抄卡片 -->
+                        <div id="clinic-cheat-sheet" class="bg-gradient-to-br from-rosePetal-50 via-white to-pink-50/60 rounded-2xl p-5 border-2 border-rosePetal-200/80 space-y-3 mb-5">
+                            <!-- 由 JS 動態生成 3 句話報告 -->
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <button onclick="generateClinicCheatSheet()" class="flex-1 py-3 px-4 rounded-2xl bg-rosePetal-100 hover:bg-rosePetal-200 text-rosePetal-800 text-xs sm:text-sm font-semibold transition active:scale-95">
+                            <i class="fa-solid fa-rotate mr-1.5"></i>重新生成小抄
+                        </button>
+                        <button onclick="copyClinicCheatSheet()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rosePetal-500 to-rosePetal-600 hover:from-rosePetal-600 hover:to-rosePetal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                            <i class="fa-regular fa-copy mr-1.5"></i>一鍵複製給醫師
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 區塊三：【互動視力與視覺小檢測】 -->
+    <!-- ========================================================= -->
+    <section id="vision-test" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold tracking-wider uppercase mb-2">Section 03 ・ 趣味自我檢測</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-rosePetal-900 mb-3">互動視力與視覺小檢測</h2>
+            <p class="text-rosePetal-800/75 text-sm sm:text-base mb-3">
+                透過臨床常見的「色覺辨識圖卡」與「阿姆斯勒方格表」，實際體驗眼科門診如何評估視網膜與黃斑部功能。
+            </p>
+            <div class="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-xs px-4 py-1.5 rounded-full">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> 螢幕顯色與距離會影響結果，本測驗僅供衛教體驗，非正式醫療診斷。
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 檢測 1：類石原氏色覺辨識測驗 (高密度緊密圓點 + 高對比升級版) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-rosePetal-900">🎨 類石原氏色覺辨識測驗</h3>
+                        <span id="ishihara-progress" class="text-xs font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">第 1 / 5 題</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-rosePetal-800/80 mb-4">
+                        觀察下方高密度色彩圓點圖卡，選出你清楚看到的數字（正常色覺者可輕鬆辨識）：
+                    </p>
+                </div>
+
+                <!-- Canvas 圓盤容器 -->
+                <div class="flex flex-col items-center justify-center bg-rosePetal-50/60 rounded-2xl p-4 border border-rosePetal-100 mb-4">
+                    <canvas id="ishihara-canvas" width="260" height="260" class="rounded-full shadow-md bg-white"></canvas>
+                </div>
+
+                <!-- 快速四選一按鈕區 -->
+                <div id="ishihara-options-area" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <!-- 由 JS 動態生成清晰選項按鈕 -->
+                </div>
+
+                <!-- 解析與下一題回饋區 -->
+                <div id="ishihara-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm"></div>
+            </div>
+
+            <!-- 檢測 2：黃斑部阿姆斯勒方格表 (Amsler Grid) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-rosePetal-900">🕸️ 黃斑部阿姆斯勒方格表</h3>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">黃斑部病變篩檢</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-rosePetal-800/80 mb-4 leading-relaxed">
+                        <strong>檢測方法：</strong>距離螢幕約 30 公分，用手遮住一隻眼睛，另一眼<strong>專注凝視正中央黑點</strong>。正常情況下所有線條應筆直且方格大小一致。
+                    </p>
+                </div>
+
+                <!-- 阿姆斯勒方格視覺區 -->
+                <div class="flex flex-col items-center justify-center my-2">
+                    <div id="amsler-wrapper" class="relative w-60 h-60 sm:w-64 sm:h-64 bg-white border-2 border-rosePetal-800 shadow-inner overflow-hidden rounded-xl transition-all">
+                        <!-- SVG 繪製 10x10 精準方格 -->
+                        <svg id="amsler-svg" viewBox="0 0 200 200" class="w-full h-full">
+                            <defs>
+                                <pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#4C1D2E" stroke-width="1.2"/>
+                                </pattern>
+                            </defs>
+                            <rect width="200" height="200" fill="url(#grid-pattern)" />
+                            <!-- 外框 -->
+                            <rect width="200" height="200" fill="none" stroke="#4C1D2E" stroke-width="3" />
+                            <!-- 中心注視黑點 -->
+                            <circle cx="100" cy="100" r="4.5" fill="#E11D58" />
+                        </svg>
+                        <!-- 模擬黃斑部中央暗點與扭曲遮罩 (預設隱藏) -->
+                        <div id="amsler-scotoma" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
+                            <div class="w-24 h-24 rounded-full bg-rosePetal-900/45 blur-md"></div>
+                        </div>
+                    </div>
+                    <span id="amsler-status-label" class="text-xs font-semibold text-emerald-600 mt-3">
+                        ● 目前顯示：正常健康視野（線條筆直無缺損）
+                    </span>
+                </div>
+
+                <!-- 切換模擬病變視野按鈕 -->
+                <div class="mt-4">
+                    <button id="btn-toggle-amsler" onclick="toggleAmslerSimulation()" class="w-full py-3 px-5 bg-rosePetal-100 hover:bg-rosePetal-200 text-rosePetal-800 text-sm font-semibold rounded-2xl border border-rosePetal-200 transition flex items-center justify-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-eye-low-vision text-rosePetal-600"></i>
+                        <span>模擬「黃斑部病變」扭曲與暗點視野</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 區塊四：【護眼飲食與日常習慣檢核表】 -->
+    <!-- ========================================================= -->
+    <section id="nutrition" class="py-14 sm:py-20 bg-gradient-to-t from-rosePetal-100/60 to-creamPeach border-t border-rosePetal-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-rosePetal-100 text-rosePetal-600 text-xs font-bold tracking-wider uppercase mb-2">Section 04 ・ 營養補給與自我管理</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-rosePetal-900 mb-3">護眼黃金營養素與日常習慣檢核</h2>
+                <p class="text-rosePetal-800/75 text-sm sm:text-base">
+                    外在減少藍光與疲勞，內在補充關鍵抗氧化營養！點擊篩選你需要的護眼營養，並測試你的今日護眼分數。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 左側：互動式護眼營養素指南 (佔 7 欄) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink">
+                    <h3 class="text-xl font-bold text-rosePetal-900 mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-rosePetal-100 text-rosePetal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-carrot"></i></span>
+                        五大關鍵護眼營養素圖鑑
+                    </h3>
+
+                    <!-- 營養素篩選按鈕 -->
+                    <div class="flex flex-wrap gap-2 mb-6" id="nutrient-filters">
+                        <button onclick="selectNutrient('lutein', this)" class="nutrient-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rosePetal-500 text-white transition">
+                            葉黃素 & 玉米黃素
+                        </button>
+                        <button onclick="selectNutrient('anthocyanin', this)" class="nutrient-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rosePetal-50 text-rosePetal-700 hover:bg-rosePetal-100 transition">
+                            花青素
+                        </button>
+                        <button onclick="selectNutrient('omega3', this)" class="nutrient-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rosePetal-50 text-rosePetal-700 hover:bg-rosePetal-100 transition">
+                            Omega-3 脂肪酸
+                        </button>
+                        <button onclick="selectNutrient('vitamina', this)" class="nutrient-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rosePetal-50 text-rosePetal-700 hover:bg-rosePetal-100 transition">
+                            維生素 A & β-胡蘿蔔素
+                        </button>
+                    </div>
+
+                    <!-- 營養素詳細卡片展示區 -->
+                    <div id="nutrient-detail-card" class="bg-gradient-to-br from-rosePetal-50 to-white rounded-2xl p-6 border border-rosePetal-100">
+                        <!-- 由 JS 動態填入 -->
+                    </div>
+                </div>
+
+                <!-- 右側：每日護眼習慣自評 Check-list (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-rosePetal-100 shadow-soft-pink">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-rosePetal-900 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-rosePetal-100 text-rosePetal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-clipboard-check"></i></span>
+                            今日護眼習慣檢核表
+                        </h3>
+                        <span id="habit-score-badge" class="text-sm font-bold px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700">0 / 6 項</span>
+                    </div>
+
+                    <div class="space-y-2.5 mb-6" id="habit-checklist">
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">連續使用 3C 產品滿 30 分鐘有起身或遠眺休息</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">不在關燈或光線昏暗的被窩裡滑手機</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">保持眼睛與螢幕至少 35~40 公分以上距離</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">今天有攝取深綠色蔬菜或富含葉黃素的食物</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">戶外陽光強烈時有配戴防 UV 太陽眼鏡或遮陽帽</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl bg-rosePetal-50/60 hover:bg-rosePetal-50 border border-rosePetal-100 cursor-pointer transition">
+                            <input type="checkbox" class="habit-checkbox mt-1 w-4 h-4 accent-rosePetal-500 rounded" onchange="updateHabitScore()">
+                            <span class="text-sm text-rosePetal-900">隱形眼鏡配戴不超時（每日 &lt; 8 小時）且絕不戴著睡覺</span>
+                        </label>
+                    </div>
+
+                    <!-- 即時健康指數進度條與鼓勵評語 -->
+                    <div class="bg-rosePetal-50 rounded-2xl p-4 border border-rosePetal-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs font-bold text-rosePetal-700">今日護眼健康指數</span>
+                            <span id="habit-percent" class="text-lg font-bold text-rosePetal-600">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-rosePetal-200/70 rounded-full overflow-hidden mb-3">
+                            <div id="habit-progress-bar" class="h-full bg-gradient-to-r from-rosePetal-400 to-rosePetal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="habit-feedback" class="text-xs sm:text-sm text-rosePetal-900/85 font-medium leading-relaxed">
+                            🌸 勾選你今天做到的好習慣，看看你的眼睛獲得幾顆星的呵護吧！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾與專業衛教免責聲明 -->
+    <footer class="bg-white border-t border-rosePetal-100 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center gap-2 text-rosePetal-700 font-bold text-lg mb-3">
+                <i class="fa-solid fa-eye text-rosePetal-500"></i>
+                <span>睛彩守護｜全方位護眼衛教互動百科</span>
+            </div>
+            <p class="text-xs sm:text-sm text-rosePetal-800/70 max-w-2xl mx-auto leading-relaxed mb-4">
+                【專業衛教聲明】本網頁所提供之眼科知識、視力與色覺檢測工具僅供健康教育與課堂學習參考，無法取代專業醫療檢查。若出現視力突然模糊、視野缺損、大量飛蚊或劇烈眼痛等症狀，請務必儘速尋求眼科專科醫師診斷與治療。
+            </p>
+            <p class="text-xs text-rosePetal-400">
+                Designed with 💖 for Vision Health Education &amp; Presentation
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JavaScript 互動邏輯核心 -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. 全域訊息提示工具 (取代 alert)
+        function showToast(message, icon = '🌸') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-white/95 backdrop-blur-md border border-rosePetal-200 text-rosePetal-900 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="text-lg">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // 2. 一鍵切換暖色護眼模式 (濾藍光濾鏡)
+        let isBlueLightOn = false;
+        function toggleBlueLightFilter() {
+            isBlueLightOn = !isBlueLightOn;
+            const overlay = document.getElementById('blue-light-overlay');
+            const btn = document.getElementById('blue-light-btn');
+            const icon = document.getElementById('blue-light-icon');
+            const text = document.getElementById('blue-light-text');
+
+            if (isBlueLightOn) {
+                overlay.classList.add('active');
+                btn.className = 'flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 transition shadow-sm active:scale-95';
+                icon.className = 'fa-solid fa-moon text-amber-600';
+                text.textContent = '暖色護眼中';
+                showToast('已開啟暖色濾藍光護眼模式', '🌙');
+            } else {
+                overlay.classList.remove('active');
+                btn.className = 'flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-rosePetal-100 text-rosePetal-700 hover:bg-rosePetal-200 border border-rosePetal-200 transition shadow-sm active:scale-95';
+                icon.className = 'fa-solid fa-sun text-amber-500';
+                text.textContent = '開啟暖色護眼';
+                showToast('已關閉暖色護眼濾鏡', '☀️');
+            }
+        }
+
+        // 3. Hero 互動眼球構造部位說明切換
+        const eyePartsData = {
+            cornea: {
+                title: '① 角膜（透明前窗與主要折射面）',
+                desc: '位於眼球最前端的透明組織，沒有血管、富含神經末梢，負責讓光線進入並提供約三分之二的屈光聚焦力。若刮傷或感染會非常疼痛且畏光。'
+            },
+            lens: {
+                title: '② 水晶體（雙凸彈性變焦鏡頭）',
+                desc: '位於虹膜後方，由睫狀肌牽引改變厚薄度，看近物時變厚、看遠物時變薄。隨著年齡增長硬化會產生老花眼，混濁則形成白內障。'
+            },
+            retina: {
+                title: '③ 視網膜（感光成像底片）',
+                desc: '貼附於眼球內壁後方的感光神經層，將光線轉換為神經訊號傳送至大腦。高度近視者視網膜較薄，需留意裂孔或剝離風險。'
+            },
+            macula: {
+                title: '④ 黃斑部（視覺最敏銳核心）',
+                desc: '位於視網膜正中央，富含葉黃素與高密度錐狀細胞，負責精細視覺、閱讀與色彩辨識。長期藍光與紫外線刺激易造成黃斑部退化。'
+            }
+        };
+
+        function selectEyePart(partKey) {
+            const info = eyePartsData[partKey];
+            if (!info) return;
+            document.getElementById('part-title').textContent = info.title;
+            document.getElementById('part-desc').textContent = info.desc;
+        }
+
+        // 4. 區塊一：眼睛百科與常見眼疾圖鑑資料與動態渲染（涵蓋一般民眾全科眼科疾病）
+        const encyclopediaItems = [
+            {
+                id: 'card-anatomy',
+                category: 'anatomy',
+                badge: '眼球構造與視覺原理',
+                icon: '🔬',
+                title: '眼睛就像一台精密的自動對焦相機',
+                summary: '了解角膜、瞳孔、水晶體與視網膜如何協同合作，將外界光線轉化為大腦看見的立體彩色世界。',
+                details: [
+                    '<strong>光線路徑：</strong>光線 → 角膜折射 → 瞳孔（光圈調節進光量）→ 水晶體變焦 → 玻璃體 → 聚焦於視網膜黃斑部。',
+                    '<strong>睫狀肌的角色：</strong>看近物時睫狀肌用力收縮使水晶體變胖；看遠方時睫狀肌放鬆。長期近距離用眼會導致睫狀肌「抽筋」痙攣。',
+                    '<strong>桿狀 vs 錐狀細胞：</strong>桿狀細胞對弱光敏感（夜間視力）；錐狀細胞分為紅、綠、藍三種，負責白天高解析度與色彩辨識。'
+                ],
+                tip: '護理小叮嚀：每看近物 20 分鐘就遠眺，是唯一能讓睫狀肌真正放鬆的方法！'
+            },
+            {
+                id: 'card-dryeye',
+                category: 'dryeye',
+                badge: '乾眼症與數位視覺疲勞',
+                icon: '💧',
+                title: '眼睛乾澀刺痛，卻反而一直流眼淚？',
+                summary: '認識淚液膜「油脂層、水液層、黏液層」三層黃金結構，區分缺水型與現代人最常見的蒸發型乾眼。',
+                details: [
+                    '<strong>淚液膜三層結構：</strong>最外層「油脂層」（瞼板腺分泌）負責鎖水防蒸發；中間「水液層」提供濕潤與氧氣；最內「黏液層」讓淚水均勻附著角膜。',
+                    '<strong>蒸發型乾眼（佔 80% 以上）：</strong>因眨眼減少或瞼板腺阻塞，缺乏油脂鎖水導致淚水秒速蒸發，眼睛受刺激反而引發「反射性狂流淚」。',
+                    '<strong>居家舒緩妙招：</strong>每日早晚使用 40~45°C 溫熱毛巾或蒸氣眼罩熱敷 10 分鐘，有助軟化阻塞的瞼板腺油脂。'
+                ],
+                tip: '護理小叮嚀：人工淚液若一天點超過 4 次，建議選擇「無防腐劑單支裝」避免刺激角膜。'
+            },
+            {
+                id: 'card-infection',
+                category: 'infection',
+                badge: '結膜炎・針眼・角膜炎',
+                icon: '🦠',
+                title: '眼睛紅癢、分泌物變多或眼皮長包怎麼辦？',
+                summary: '一般民眾最常遇到的表層眼疾：分清過敏性與感染性結膜炎、針眼（麥粒腫）與霰粒腫，避免揉眼與亂點藥水。',
+                details: [
+                    '<strong>結膜炎（紅眼）：</strong>「過敏性結膜炎」常雙眼奇癢、揉眼更癢、有牽絲狀清澈分泌物，多與塵蟎、花粉或寵物毛髮有關；「病毒/細菌性結膜炎」傳染力強，常見黃綠濃稠分泌物或異物感，切勿共用毛巾。',
+                    '<strong>針眼（麥粒腫）vs 霰粒腫：</strong>針眼是眼瞼腺體急性細菌感染，常紅腫熱痛；霰粒腫多為瞼板腺油脂阻塞造成的慢性無痛腫塊。初期可溫敷，但化膿或紅腫擴大應由醫師處理。',
+                    '<strong>角膜炎警訊：</strong>若出現明顯眼痛、畏光、視力模糊或戴隱形眼鏡後發紅，可能傷及角膜，需儘快就醫，不可自行拿舊眼藥水亂點。'
+                ],
+                tip: '護理小叮嚀：眼睛紅癢時先用乾淨冷敷或生理食鹽水沖洗舒緩，切忌用力揉眼睛或自行用針挑破針眼！'
+            },
+            {
+                id: 'card-refraction',
+                category: 'refraction',
+                badge: '近視・遠視・散光・老花',
+                icon: '👓',
+                title: '近視、遠視、散光與老花眼差在哪？',
+                summary: '光線進入眼睛後無法精準聚焦在視網膜上，就會產生各種模糊影像，了解成因與正確矯正觀念。',
+                details: [
+                    '<strong>近視與遠視：</strong>近視多因眼軸過長，影像落在視網膜「前方」，看遠模糊、看近清楚；遠視則多因眼軸較短或屈光力較弱，看遠看近都可能費力。',
+                    '<strong>散光：</strong>角膜或水晶體弧度不均，導致光線無法聚焦成單一點，看東西容易有重影、夜間眩光或瞇眼習慣。',
+                    '<strong>老花眼：</strong>約 40 歲後水晶體逐漸硬化、睫狀肌調節力下降，看近距離小字時容易吃力，即使原本有近視的人也會有老花。'
+                ],
+                tip: '護理小叮嚀：兒童與青少年控制近視的關鍵在於「每日戶外日照 120 分鐘」與良好用眼距離，高度近視（&gt;500度）更要定期追蹤眼底。'
+            },
+            {
+                id: 'card-glaucoma',
+                category: 'lens-glaucoma',
+                badge: '青光眼（視神經病變）',
+                icon: '🌀',
+                title: '青光眼：悄悄偷走視野的「視力小偷」',
+                summary: '大多數慢性青光眼早期沒有疼痛或紅腫，卻會逐步傷害視神經，讓周邊視野慢慢變窄。',
+                details: [
+                    '<strong>發生機轉：</strong>常與眼壓相對過高或視神經血流灌注不足有關，導致視神經纖維受損，視覺訊號傳遞受阻。',
+                    '<strong>慢性 vs 急性差異：</strong>慢性隅角開放性青光眼多為漸進式視野缺損，晚期才察覺；急性閉角性青光眼則可能突然出現劇烈眼痛、頭痛、噁心嘔吐與看燈光有彩虹光圈，屬緊急狀況。',
+                    '<strong>高危險族群：</strong>40 歲以上、高度近視或遠視、有青光眼家族史、長期使用類固醇者，建議定期接受眼壓、視神經與視野檢查。'
+                ],
+                tip: '護理小叮嚀：青光眼造成的視神經損傷一旦發生通常不可逆，規律點藥與定期回診追蹤是守住現有視力的關鍵。'
+            },
+            {
+                id: 'card-cataract',
+                category: 'lens-glaucoma',
+                badge: '白內障（水晶體混濁）',
+                icon: '🌫️',
+                title: '白內障：看世界像隔了一層毛玻璃',
+                summary: '原本清澈透明的水晶體隨著年齡增長或外在因素逐漸混濁，造成光線散射與視力下降。',
+                details: [
+                    '<strong>常見症狀：</strong>視力漸進性模糊、看東西像隔著霧或毛玻璃、顏色變得偏黃暗沉、夜間或強光下容易眩光，有時初期會覺得「不用戴老花眼鏡也能看近」（度數暫時改變）。',
+                    '<strong>常見成因：</strong>老化是最主要原因，此外高度近視、糖尿病、外傷、長期紫外線曝曬或長期使用類固醇也可能提早發生。',
+                    '<strong>治療方式：</strong>早期可調整眼鏡度數或防眩光鏡片；當視力模糊已影響日常生活與安全時，可與眼科醫師討論白內障超音波乳化術與人工水晶體置換。'
+                ],
+                tip: '護理小叮嚀：白天戶外配戴抗 UV 太陽眼鏡、控制血糖與避免吸菸，有助延緩水晶體混濁速度。'
+            },
+            {
+                id: 'card-retina',
+                category: 'retina',
+                badge: '飛蚊症・黃斑部病變・視網膜剝離・糖網',
+                icon: '🕸️',
+                title: '飛蚊症、黃斑部病變與視網膜疾病警訊',
+                summary: '視網膜與玻璃體掌管精細成像與大範圍視野，學會區分良性飛蚊與需要立即就醫的視網膜警訊。',
+                details: [
+                    '<strong>飛蚊症與視網膜剝離：</strong>玻璃體退化液化時，眼前可能出現小點、絲狀或蜘蛛網狀黑影；若伴隨<strong>閃光感、飛蚊突然暴增或視野出現黑幕</strong>，可能是視網膜裂孔或剝離，須立即就醫。',
+                    '<strong>黃斑部病變：</strong>影響中央精細視力，常見看直線變扭曲波浪、閱讀缺字或中心出現暗影，高齡、吸菸、高度近視與強光曝曬皆為風險因子。',
+                    '<strong>糖尿病視網膜病變：</strong>長期血糖控制不佳會損害視網膜微血管，早期可能無感，晚期恐出血或增生纖維導致視力嚴重受損，糖友務必每年定期眼底檢查。'
+                ],
+                tip: '護理小叮嚀：在家可用「阿姆斯勒方格表」單眼輪流自我觀察中心線條是否扭曲，一旦異常立即掛號眼科！'
+            },
+            {
+                id: 'card-hygiene',
+                category: 'hygiene',
+                badge: '隱形眼鏡與眼妝衛生',
+                icon: '💄',
+                title: '美麗不傷眼！隱眼族與愛美族必看守則',
+                summary: '角膜沒有血管，全靠淚液與空氣供給氧氣！不當配戴隱形眼鏡或眼妝清潔不徹底，小心角膜潰瘍與針眼找上門。',
+                details: [
+                    '<strong>隱形眼鏡 5 不原則：</strong>不超時配戴（建議每日 6~8 小時內）、不戴著睡覺、不戴著游泳或泡溫泉、不用自來水沖洗鏡片、不過期使用。',
+                    '<strong>眼部化妝品衛生：</strong>畫內眼線應避免塗抹在睫毛根部內側的「瞼板腺開口」，以免堵塞油脂分泌；睡前務必使用眼唇專用卸妝液徹底卸除。',
+                    '<strong>配戴與卸除順序：</strong>建議「先戴隱形眼鏡 → 再化妝」；卸妝時則為「先摘隱形眼鏡 → 再卸妝」，避免彩妝或卸妝油跑進鏡片與角膜之間。'
+                ],
+                tip: '護理小叮嚀：若配戴隱形眼鏡時出現紅眼、刺痛、分泌物增加或視力模糊，應立刻取下鏡片並就醫檢查。'
+            }
+        ];
+
+        function renderEncyclopedia(filter = 'all') {
+            const grid = document.getElementById('encyclopedia-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all'
+                ? encyclopediaItems
+                : encyclopediaItems.filter(item => item.category === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'edu-card bg-white rounded-3xl p-6 border border-rosePetal-100 shadow-soft-pink flex flex-col justify-between';
+                
+                const detailsHtml = item.details.map(d => `<li class="flex items-start gap-2 text-xs sm:text-sm text-rosePetal-900/85 leading-relaxed"><span class="text-rosePetal-500 mt-0.5">•</span><span>${d}</span></li>`).join('');
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-rosePetal-50 text-rosePetal-600 text-xs font-bold border border-rosePetal-100">${item.badge}</span>
+                            <span class="text-2xl">${item.icon}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-rosePetal-900 mb-2.5 leading-snug">${item.title}</h3>
+                        <p class="text-xs sm:text-sm text-rosePetal-800/75 mb-4 leading-relaxed">${item.summary}</p>
+                        
+                        <!-- 可展開詳細內容區 -->
+                        <div id="${item.id}-details" class="hidden space-y-2.5 pt-3 border-t border-rosePetal-100 mb-4">
+                            <ul class="space-y-2">${detailsHtml}</ul>
+                            <div class="mt-3 p-3 rounded-2xl bg-rosePetal-50 text-rosePetal-800 text-xs font-medium border border-rosePetal-200/70">
+                                💡 ${item.tip}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleCardDetails('${item.id}', this)" class="w-full py-2.5 px-4 rounded-2xl bg-rosePetal-50 hover:bg-rosePetal-100 text-rosePetal-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                        <span>展開完整衛教重點</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleCardDetails(cardId, btn) {
+            const detailDiv = document.getElementById(`${cardId}-details`);
+            const icon = btn.querySelector('i');
+            const span = btn.querySelector('span');
+            const isHidden = detailDiv.classList.contains('hidden');
+
+            if (isHidden) {
+                detailDiv.classList.remove('hidden');
+                span.textContent = '收合詳細內容';
+                icon.style.transform = 'rotate(180deg)';
+                btn.classList.add('bg-rosePetal-500', 'text-white');
+                btn.classList.remove('bg-rosePetal-50', 'text-rosePetal-700');
+            } else {
+                detailDiv.classList.add('hidden');
+                span.textContent = '展開完整衛教重點';
+                icon.style.transform = 'rotate(0deg)';
+                btn.classList.remove('bg-rosePetal-500', 'text-white');
+                btn.classList.add('bg-rosePetal-50', 'text-rosePetal-700');
+            }
+        }
+
+        function filterEncyclopedia(category, clickedBtn) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-rosePetal-500', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-rosePetal-700', 'border', 'border-rosePetal-200');
+            });
+            clickedBtn.classList.add('bg-rosePetal-500', 'text-white', 'shadow-sm');
+            clickedBtn.classList.remove('bg-white', 'text-rosePetal-700', 'border', 'border-rosePetal-200');
+            renderEncyclopedia(category);
+        }
+
+        // 5. 區塊二：20-20-20 護眼倒數計時器邏輯
+        let workTimerInterval = null;
+        let restTimerInterval = null;
+        let remainingSeconds = 1200;
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startWorkTimer(durationSec) {
+            clearInterval(workTimerInterval);
+            remainingSeconds = durationSec;
+            document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+            document.getElementById('timer-status').textContent = durationSec === 10 ? '快速演示倒數中...' : '專注用眼計時中...';
+            showToast(durationSec === 10 ? '已啟動 10 秒快速演示模式！' : '20 分鐘護眼計時開始，加油！', '⏰');
+
+            workTimerInterval = setInterval(() => {
+                remainingSeconds--;
+                document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(workTimerInterval);
+                    document.getElementById('timer-status').textContent = '時間到！請遠眺休息';
+                    triggerRestModal();
+                }
+            }, 1000);
+        }
+
+        function resetWorkTimer() {
+            clearInterval(workTimerInterval);
+            remainingSeconds = 1200;
+            document.getElementById('timer-display').textContent = '20:00';
+            document.getElementById('timer-status').textContent = '準備開始專注';
+        }
+
+        function triggerRestModal() {
+            const modal = document.getElementById('timer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            let restSec = 20;
+            const restDisplay = document.getElementById('rest-countdown');
+            restDisplay.textContent = restSec;
+
+            clearInterval(restTimerInterval);
+            restTimerInterval = setInterval(() => {
+                restSec--;
+                restDisplay.textContent = restSec;
+                if (restSec <= 0) {
+                    clearInterval(restTimerInterval);
+                    restDisplay.textContent = '0';
+                }
+            }, 1000);
+        }
+
+        function closeTimerModal() {
+            const modal = document.getElementById('timer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            clearInterval(restTimerInterval);
+            resetWorkTimer();
+            showToast('太棒了！完成一次完整的 20-20-20 遠眺放鬆！', '💖');
+        }
+
+        // 6. 區塊二：眨眼訓練與眼球放鬆操引導器邏輯
+        let exerciseInterval = null;
+        let isExerciseRunning = false;
+
+        function toggleEyeExercise() {
+            const btn = document.getElementById('btn-start-exercise');
+            const badge = document.getElementById('exercise-step-badge');
+            const instruction = document.getElementById('exercise-instruction');
+            const pupilGroup = document.getElementById('eye-pupil-group');
+            const eyeOutline = document.getElementById('eye-outline');
+            const closedLid = document.getElementById('eye-closed-lid');
+
+            if (isExerciseRunning) {
+                clearInterval(exerciseInterval);
+                isExerciseRunning = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-sparkles mr-1.5"></i>開始跟著做護眼操';
+                badge.textContent = '已暫停';
+                instruction.textContent = '點擊下方按鈕重新開始護眼伸展引導';
+                pupilGroup.style.transform = 'translate(0px, 0px)';
+                pupilGroup.classList.remove('hidden');
+                eyeOutline.classList.remove('hidden');
+                closedLid.classList.add('hidden');
+                return;
+            }
+
+            isExerciseRunning = true;
+            btn.innerHTML = '<i class="fa-solid fa-stop mr-1.5"></i>停止護眼操';
+
+            const steps = [
+                { badge: '步驟 1 / 5・深層閉眼潤澤', text: '輕輕閉上雙眼 3 秒，讓淚液均勻覆蓋角膜...', action: 'close' },
+                { badge: '步驟 2 / 5・向上伸展', text: '睜開眼，頭部不動，眼球慢慢往上看天花板！', action: 'up' },
+                { badge: '步驟 3 / 5・向下放鬆', text: '眼球慢慢往下看地板，伸展上眼肌！', action: 'down' },
+                { badge: '步驟 4 / 5・左右遠眺', text: '眼球依序往左看、再往右看，舒緩側向肌群！', action: 'leftright' },
+                { badge: '步驟 5 / 5・快速眨眼 5 次', text: '連續輕快眨眼，促進瞼板腺分泌保護油脂！', action: 'blink' }
+            ];
+
+            let stepIdx = 0;
+
+            const runStep = (step) => {
+                badge.textContent = step.badge;
+                instruction.textContent = step.text;
+
+                // 重置眼睛睜開狀態
+                pupilGroup.classList.remove('hidden');
+                eyeOutline.classList.remove('hidden');
+                closedLid.classList.add('hidden');
+                pupilGroup.style.transform = 'translate(0px, 0px)';
+
+                if (step.action === 'close') {
+                    pupilGroup.classList.add('hidden');
+                    eyeOutline.classList.add('hidden');
+                    closedLid.classList.remove('hidden');
+                } else if (step.action === 'up') {
+                    pupilGroup.style.transform = 'translate(0px, -12px)';
+                } else if (step.action === 'down') {
+                    pupilGroup.style.transform = 'translate(0px, 12px)';
+                } else if (step.action === 'leftright') {
+                    pupilGroup.style.transform = 'translate(-22px, 0px)';
+                    setTimeout(() => {
+                        if (isExerciseRunning) pupilGroup.style.transform = 'translate(22px, 0px)';
+                    }, 1800);
+                } else if (step.action === 'blink') {
+                    let blinkCount = 0;
+                    const blinkTimer = setInterval(() => {
+                        if (!isExerciseRunning || blinkCount >= 6) {
+                            clearInterval(blinkTimer);
+                            return;
+                        }
+                        const isClosed = blinkCount % 2 === 0;
+                        pupilGroup.classList.toggle('hidden', isClosed);
+                        eyeOutline.classList.toggle('hidden', isClosed);
+                        closedLid.classList.toggle('hidden', !isClosed);
+                        blinkCount++;
+                    }, 450);
+                }
+            };
+
+            runStep(steps[0]);
+            exerciseInterval = setInterval(() => {
+                stepIdx++;
+                if (stepIdx >= steps.length) {
+                    clearInterval(exerciseInterval);
+                    isExerciseRunning = false;
+                    btn.innerHTML = '<i class="fa-solid fa-wand-sparkles mr-1.5"></i>再做一次護眼操';
+                    badge.textContent = '✨ 伸展完成！';
+                    instruction.textContent = '雙眼是不是感覺濕潤又輕鬆許多呢？';
+                    pupilGroup.style.transform = 'translate(0px, 0px)';
+                    pupilGroup.classList.remove('hidden');
+                    eyeOutline.classList.remove('hidden');
+                    closedLid.classList.add('hidden');
+                    showToast('完成一套眨眼與眼球放鬆操！', '👁️');
+                } else {
+                    runStep(steps[stepIdx]);
+                }
+            }, 4000);
+        }
+
+        // 7. 區塊三：類石原氏色覺辨識測驗 (高密度緊密圓點演算法 + 鮮明色彩對比)
+        const ishiharaQuestions = [
+            {
+                number: '12',
+                options: ['12', '17', '42', '看不到'],
+                fgColors: ['#e11d48', '#f43f5e', '#ea580c', '#dc2626'], // 鮮明玫瑰紅與珊瑚橘
+                bgColors: ['#4ade80', '#22c55e', '#84cc16', '#65a30d'], // 清爽草綠與鼠尾草綠
+                explanation: '【基礎示範圖卡】鮮明的珊瑚紅數字「12」搭配翠綠背景，無論正常色覺或紅綠色弱者都能清晰讀出，用於確認受試者理解測驗規則。'
+            },
+            {
+                number: '74',
+                options: ['21', '74', '71', '看不到'],
+                fgColors: ['#059669', '#10b981', '#0d9488', '#16a34a'], // 飽滿翡翠綠與藍綠色
+                bgColors: ['#fb923c', '#f97316', '#fbbf24', '#f59e0b'], // 溫暖蜜桃橘與琥珀黃
+                explanation: '【紅綠色覺檢測】正常色覺者能清楚看見翡翠綠的「74」；紅綠色弱者可能會將其看成「21」或覺得輪廓較模糊。'
+            },
+            {
+                number: '29',
+                options: ['70', '29', '26', '看不到'],
+                fgColors: ['#e11d48', '#ea580c', '#dc2626', '#f43f5e'], // 高飽和橘紅與朱紅
+                bgColors: ['#65a30d', '#84cc16', '#22c55e', '#4ade80'], // 橄欖綠與嫩葉綠
+                explanation: '【紅綠色盲經典圖卡】正常色覺者可輕鬆辨識橘紅色的「29」；若缺乏紅色或綠色錐狀細胞，視覺上容易將數字誤判為「70」。'
+            },
+            {
+                number: '5',
+                options: ['2', '5', '8', '看不到'],
+                fgColors: ['#2563eb', '#4f46e5', '#7c3aed', '#3b82f6'], // 亮鈷藍與紫羅蘭
+                bgColors: ['#f59e0b', '#fbbf24', '#fb7185', '#f472b6'], // 暖金黃與玫瑰粉
+                explanation: '【藍黃色覺檢測】正常色覺者可清晰讀出亮藍紫色的「5」；藍黃色弱（較罕見，多與後天視網膜或視神經病變相關）則較難區分藍與黃色調。'
+            },
+            {
+                number: '8',
+                options: ['3', '8', '6', '看不到'],
+                fgColors: ['#be123c', '#e11d48', '#ea580c', '#c2410c'], // 深緋紅與赤陶橘
+                bgColors: ['#4ade80', '#34d399', '#84cc16', '#a3e635'], // 薄荷綠與萊姆綠
+                explanation: '【紅綠色覺精細辨識】正常色覺者能完整看見雙圓環的「8」；紅綠色弱者有時會因部分圓點明度相近而誤看成「3」。'
+            }
+        ];
+
+        let currentIshiharaIdx = 0;
+        let ishiharaScore = 0;
+        let ishiharaAnswered = false;
+
+        function drawIshiharaPlate(question) {
+            const canvas = document.getElementById('ishihara-canvas');
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = size / 2 - 4;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // 1. 建立高解析離屏遮罩，並加上粗體與外擴描邊確保字體筆畫飽滿不斷裂
+            const maskCanvas = document.createElement('canvas');
+            maskCanvas.width = size;
+            maskCanvas.height = size;
+            const mCtx = maskCanvas.getContext('2d');
+            mCtx.fillStyle = '#000000';
+            mCtx.strokeStyle = '#000000';
+            mCtx.lineWidth = 8; // 加粗筆畫寬度，讓小圓點也能完整勾勒出字型
+            mCtx.lineJoin = 'round';
+            const fontSize = question.number.length > 1 ? 118 : 138;
+            mCtx.font = `900 ${fontSize}px Inter, "Noto Sans TC", sans-serif`;
+            mCtx.textAlign = 'center';
+            mCtx.textBaseline = 'middle';
+            mCtx.strokeText(question.number, center, center + 5);
+            mCtx.fillText(question.number, center, center + 5);
+            const maskData = mCtx.getImageData(0, 0, size, size).data;
+
+            // 輔助函式：檢查某座標是否落在數字遮罩內
+            const isInsideDigit = (x, y) => {
+                const px = Math.max(0, Math.min(size - 1, Math.floor(x)));
+                const py = Math.max(0, Math.min(size - 1, Math.floor(y)));
+                return maskData[(py * size + px) * 4 + 3] > 128;
+            };
+
+            const circles = [];
+            // 分階段由大到小緊密填充圓點 (大圓打底 -> 中圓填隙 -> 小圓補滿空隙)
+            const packingPasses = [
+                { minR: 6.8, maxR: 8.8, attempts: 1800 },
+                { minR: 4.6, maxR: 6.6, attempts: 2800 },
+                { minR: 2.8, maxR: 4.4, attempts: 4500 }
+            ];
+
+            for (const pass of packingPasses) {
+                for (let i = 0; i < pass.attempts; i++) {
+                    const r = Math.random() * (pass.maxR - pass.minR) + pass.minR;
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.sqrt(Math.random()) * (radius - r - 1);
+                    const x = center + Math.cos(angle) * dist;
+                    const y = center + Math.sin(angle) * dist;
+
+                    const centerInDigit = isInsideDigit(x, y);
+
+                    // 避免圓點跨越數字邊界造成輪廓模糊：確保圓心與上下左右邊緣同屬前景或同屬背景
+                    const edgeOffset = r * 0.72;
+                    if (
+                        isInsideDigit(x + edgeOffset, y) !== centerInDigit ||
+                        isInsideDigit(x - edgeOffset, y) !== centerInDigit ||
+                        isInsideDigit(x, y + edgeOffset) !== centerInDigit ||
+                        isInsideDigit(x, y - edgeOffset) !== centerInDigit
+                    ) {
+                        continue;
+                    }
+
+                    // 檢查是否與現有圓點重疊（保留 1.1px 極小間距，達到真實石原氏緊密視覺效果）
+                    let overlap = false;
+                    for (let j = 0; j < circles.length; j++) {
+                        const c = circles[j];
+                        const dx = x - c.x;
+                        const dy = y - c.y;
+                        const minDist = r + c.r + 1.1;
+                        if (dx * dx + dy * dy < minDist * minDist) {
+                            overlap = true;
+                            break;
+                        }
+                    }
+                    if (overlap) continue;
+
+                    const palette = centerInDigit ? question.fgColors : question.bgColors;
+                    const color = palette[Math.floor(Math.random() * palette.length)];
+                    circles.push({ x, y, r, color });
+                }
+            }
+
+            // 繪製所有緊密排列的圓點
+            for (const c of circles) {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.fillStyle = c.color;
+                ctx.fill();
+            }
+        }
+
+        function renderIshiharaQuestion() {
+            ishiharaAnswered = false;
+            const currentQ = ishiharaQuestions[currentIshiharaIdx];
+            document.getElementById('ishihara-progress').textContent = `第 ${currentIshiharaIdx + 1} / ${ishiharaQuestions.length} 題`;
+            document.getElementById('ishihara-feedback').classList.add('hidden');
+
+            drawIshiharaPlate(currentQ);
+
+            // 渲染四個清晰可點擊的選項按鈕
+            const optionsArea = document.getElementById('ishihara-options-area');
+            optionsArea.innerHTML = currentQ.options.map(opt => `
+                <button onclick="selectIshiharaOption('${opt}', this)" class="ishihara-opt-btn py-3 px-3 rounded-2xl bg-rosePetal-50 hover:bg-rosePetal-100 text-rosePetal-900 font-bold text-base border border-rosePetal-200 transition active:scale-95">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function selectIshiharaOption(selectedOpt, clickedBtn) {
+            if (ishiharaAnswered) return;
+            ishiharaAnswered = true;
+
+            const currentQ = ishiharaQuestions[currentIshiharaIdx];
+            const isCorrect = selectedOpt === currentQ.number;
+            if (isCorrect) ishiharaScore++;
+
+            // 標記按鈕對錯狀態
+            document.querySelectorAll('.ishihara-opt-btn').forEach(btn => {
+                btn.disabled = true;
+                const val = btn.textContent.trim();
+                if (val === currentQ.number) {
+                    btn.className = 'ishihara-opt-btn py-3 px-3 rounded-2xl bg-emerald-500 text-white font-bold text-base border border-emerald-600 shadow-xs';
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.className = 'ishihara-opt-btn py-3 px-3 rounded-2xl bg-rosePetal-500 text-white font-bold text-base border border-rosePetal-600 shadow-xs';
+                } else {
+                    btn.className = 'ishihara-opt-btn py-3 px-3 rounded-2xl bg-gray-100 text-gray-400 font-bold text-base border border-gray-200 opacity-70';
+                }
+            });
+
+            const feedbackDiv = document.getElementById('ishihara-feedback');
+            feedbackDiv.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rosePetal-50', 'border-rosePetal-200', 'text-rosePetal-900');
+
+            const isLast = currentIshiharaIdx === ishiharaQuestions.length - 1;
+            const summaryHtml = isLast
+                ? `<div class="mt-2.5 pt-2.5 border-t border-current/15 font-bold text-sm">🏆 測驗完成！你共答對 <span class="text-lg underline">${ishiharaScore} / ${ishiharaQuestions.length}</span> 題（${ishiharaScore >= 4 ? '色覺辨識清晰敏銳！' : '建議可調整螢幕亮度或至眼科做進一步標準圖譜檢查'}）</div>`
+                : '';
+
+            if (isCorrect) {
+                feedbackDiv.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-900');
+                feedbackDiv.innerHTML = `
+                    <div class="font-bold mb-1">🎉 答對了！圖卡中的數字是「${currentQ.number}」</div>
+                    <p class="text-xs leading-relaxed">${currentQ.explanation}</p>
+                    ${summaryHtml}
+                    <button onclick="nextIshiharaQuestion()" class="mt-3 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition shadow-xs">
+                        ${!isLast ? '挑戰下一題 →' : '重新測驗第一題 ↻'}
+                    </button>
+                `;
+            } else {
+                feedbackDiv.classList.add('bg-rosePetal-50', 'border', 'border-rosePetal-200', 'text-rosePetal-900');
+                feedbackDiv.innerHTML = `
+                    <div class="font-bold mb-1">💡 你選了「${selectedOpt}」，正確數字為「${currentQ.number}」</div>
+                    <p class="text-xs leading-relaxed">${currentQ.explanation}</p>
+                    ${summaryHtml}
+                    <button onclick="nextIshiharaQuestion()" class="mt-3 px-5 py-2 bg-rosePetal-500 hover:bg-rosePetal-600 text-white text-xs font-semibold rounded-xl transition shadow-xs">
+                        ${!isLast ? '繼續下一題 →' : '重新測驗第一題 ↻'}
+                    </button>
+                `;
+            }
+        }
+
+        function nextIshiharaQuestion() {
+            if (currentIshiharaIdx === ishiharaQuestions.length - 1) {
+                currentIshiharaIdx = 0;
+                ishiharaScore = 0;
+            } else {
+                currentIshiharaIdx++;
+            }
+            renderIshiharaQuestion();
+        }
+
+        // 8. 區塊三：阿姆斯勒方格病變視野模擬切換
+        let isAmslerSimulated = false;
+        function toggleAmslerSimulation() {
+            isAmslerSimulated = !isAmslerSimulated;
+            const svg = document.getElementById('amsler-svg');
+            const scotoma = document.getElementById('amsler-scotoma');
+            const label = document.getElementById('amsler-status-label');
+            const btn = document.getElementById('btn-toggle-amsler');
+
+            if (isAmslerSimulated) {
+                svg.classList.add('amsler-distorted');
+                scotoma.classList.remove('hidden');
+                label.className = 'text-xs font-semibold text-rosePetal-600 mt-3';
+                label.textContent = '⚠️ 模擬黃斑部病變：中央線條波浪扭曲 + 中心暗點遮蔽！';
+                btn.innerHTML = '<i class="fa-solid fa-eye text-rosePetal-600"></i><span>恢復正常健康視野</span>';
+            } else {
+                svg.classList.remove('amsler-distorted');
+                scotoma.classList.add('hidden');
+                label.className = 'text-xs font-semibold text-emerald-600 mt-3';
+                label.textContent = '● 目前顯示：正常健康視野（線條筆直無缺損）';
+                btn.innerHTML = '<i class="fa-solid fa-eye-low-vision text-rosePetal-600"></i><span>模擬「黃斑部病變」扭曲與暗點視野</span>';
+            }
+        }
+
+        // 9. 區塊四：五大護眼營養素互動切換
+        const nutrientsData = {
+            lutein: {
+                name: '葉黃素 (Lutein) & 玉米黃素 (Zeaxanthin)',
+                tag: '黃斑部天然太陽眼鏡',
+                benefit: '人體無法自行合成，必須從飲食中攝取。它們能高度集中在視網膜黃斑部，吸收高能量藍光並中和自由基，預防老年性黃斑部病變與白內障。',
+                foods: ['菠菜', '羽衣甘藍', '地瓜葉', '花椰菜', '蛋黃', '玉米', '南瓜'],
+                tip: '屬於脂溶性營養素，建議在「飯後」搭配含油脂的食物一起食用，吸收率最高！且重點在於「天天穩定補充」而非單次高劑量。'
+            },
+            anthocyanin: {
+                name: '花青素 (Anthocyanins)',
+                tag: '微血管循環與夜間視力幫手',
+                benefit: '強效水溶性抗氧化劑，能促進視網膜「視紫質」再生，提升暗處視覺適應力，並舒緩眼周微血管循環，改善長時間用眼的酸澀疲勞。',
+                foods: ['山桑子', '藍莓', '黑醋栗', '紫地瓜', '黑豆', '葡萄皮', '桑椹'],
+                tip: '水溶性營養素容易隨尿液排出，適合在白天用眼高峰期分次攝取。'
+            },
+            omega3: {
+                name: 'Omega-3 必需脂肪酸（DHA & EPA）',
+                tag: '視網膜神經結構與淚膜油脂守護者',
+                benefit: 'DHA 是視網膜感光細胞膜的重要組成成分；EPA 則具有抗發炎作用，能改善瞼板腺油脂分泌品質，有效緩解乾眼症不適。',
+                foods: ['鮭魚', '鯖魚', '秋刀魚', '亞麻仁籽', '核桃', '奇亞籽', '藻油'],
+                tip: '素食者可透過亞麻仁油、核桃或微藻油（Algae Oil）補充優質 DHA 與 EPA。'
+            },
+            vitamina: {
+                name: '維生素 A & β-胡蘿蔔素',
+                tag: '角膜濕潤與夜盲症防線',
+                benefit: '維持眼睛黏膜與角膜上皮細胞健康，促進淚液膜黏液層分泌；同時是合成視紫質不可或缺的原料，缺乏時容易導致乾眼與夜盲症。',
+                foods: ['胡蘿蔔', '紅心芭樂', '木瓜', '芒果', '豬肝', '奶製品', '深色蔬菜'],
+                tip: 'β-胡蘿蔔素會在體內依需求轉化為維生素 A，安全不易過量，建議加油快炒釋放營養。'
+            }
+        };
+
+        function selectNutrient(key, clickedBtn) {
+            if (clickedBtn) {
+                document.querySelectorAll('.nutrient-btn').forEach(btn => {
+                    btn.classList.remove('bg-rosePetal-500', 'text-white');
+                    btn.classList.add('bg-rosePetal-50', 'text-rosePetal-700');
+                });
+                clickedBtn.classList.add('bg-rosePetal-500', 'text-white');
+                clickedBtn.classList.remove('bg-rosePetal-50', 'text-rosePetal-700');
+            }
+
+            const data = nutrientsData[key];
+            const foodBadges = data.foods.map(f => `<span class="px-3 py-1 rounded-full bg-white border border-rosePetal-200 text-rosePetal-800 text-xs font-semibold shadow-2xs">🥗 ${f}</span>`).join('');
+
+            document.getElementById('nutrient-detail-card').innerHTML = `
+                <div class="inline-block px-3 py-1 rounded-full bg-rosePetal-100 text-rosePetal-700 text-xs font-bold mb-2">${data.tag}</div>
+                <h4 class="text-lg sm:text-xl font-bold text-rosePetal-900 mb-3">${data.name}</h4>
+                <p class="text-xs sm:text-sm text-rosePetal-900/85 leading-relaxed mb-4">${data.benefit}</p>
+                <div class="mb-4">
+                    <span class="text-xs font-bold text-rosePetal-700 block mb-2">推薦天然食物來源：</span>
+                    <div class="flex flex-wrap gap-2">${foodBadges}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+                    <strong>✨ 攝取小秘訣：</strong>${data.tip}
+                </div>
+            `;
+        }
+
+        // 10. 區塊四：每日護眼習慣自評計分
+        function updateHabitScore() {
+            const checkboxes = document.querySelectorAll('.habit-checkbox');
+            const total = checkboxes.length;
+            let checkedCount = 0;
+            checkboxes.forEach(cb => { if (cb.checked) checkedCount++; });
+
+            const percent = Math.round((checkedCount / total) * 100);
+            document.getElementById('habit-score-badge').textContent = `${checkedCount} / ${total} 項`;
+            document.getElementById('habit-percent').textContent = `${percent}%`;
+            document.getElementById('habit-progress-bar').style.width = `${percent}%`;
+
+            const feedback = document.getElementById('habit-feedback');
+            if (checkedCount === 0) {
+                feedback.textContent = '🌸 勾選你今天做到的好習慣，看看你的眼睛獲得幾顆星的呵護吧！';
+            } else if (checkedCount <= 2) {
+                feedback.textContent = '🌱 好的開始！試著開啟本頁的「20-20-20 計時器」，提醒自己定時遠眺休息喔！';
+            } else if (checkedCount <= 4) {
+                feedback.textContent = '🌷 表現很棒喔！你已經具備良好的護眼意識，再多注意光線與飲食會更完美！';
+            } else if (checkedCount === 5) {
+                feedback.textContent = '💖 超級優秀！你的雙眼得到了滿滿的溫柔照顧，繼續保持這個節奏！';
+            } else {
+                feedback.textContent = '👑 滿分護眼達人！你的視覺健康習慣無可挑剔，快把這些好習慣分享給身邊同學吧！';
+            }
+        }
+
+        // =========================================================
+        // 11. 區塊二點五：AI 乾眼預警分析、三道防呆機制與回診小抄
+        // =========================================================
+
+        // 模擬資料庫：近兩週乾澀不適分數 (1~5) 與點藥紀錄
+        let dryEyeLogs = [];
+
+        function getBalancedPresetLogs() {
+            return [
+                { day: '前6天', hour: 9, score: 2, dropped: true },
+                { day: '前6天', hour: 15, score: 2, dropped: true },
+                { day: '前6天', hour: 21, score: 2, dropped: false },
+                { day: '前5天', hour: 9, score: 2, dropped: true },
+                { day: '前5天', hour: 15, score: 3, dropped: true },
+                { day: '前4天', hour: 12, score: 2, dropped: true },
+                { day: '前4天', hour: 15, score: 2, dropped: false },
+                { day: '前3天', hour: 9, score: 1, dropped: true },
+                { day: '前3天', hour: 15, score: 2, dropped: true },
+                { day: '前2天', hour: 14, score: 2, dropped: true },
+                { day: '前2天', hour: 18, score: 3, dropped: true },
+                { day: '昨天', hour: 9, score: 2, dropped: true },
+                { day: '昨天', hour: 15, score: 2, dropped: false },
+                { day: '今天', hour: 9, score: 2, dropped: true }
+            ];
+        }
+
+        function getAfternoonSpikePresetLogs() {
+            return [
+                { day: '前6天', hour: 9, score: 2, dropped: true },
+                { day: '前6天', hour: 15, score: 4, dropped: true },
+                { day: '前5天', hour: 9, score: 2, dropped: true },
+                { day: '前5天', hour: 15, score: 5, dropped: true },
+                { day: '前4天', hour: 12, score: 2, dropped: true },
+                { day: '前4天', hour: 15, score: 4, dropped: true },
+                { day: '前3天', hour: 9, score: 1, dropped: true },
+                { day: '前3天', hour: 15, score: 4, dropped: true },
+                { day: '前2天', hour: 14, score: 3, dropped: true },
+                { day: '前2天', hour: 15, score: 5, dropped: true },
+                { day: '昨天', hour: 9, score: 2, dropped: true },
+                { day: '昨天', hour: 15, score: 4, dropped: true },
+                { day: '今天', hour: 9, score: 2, dropped: true },
+                { day: '今天', hour: 15, score: 4, dropped: true }
+            ];
+        }
+
+        function loadAfternoonDryPreset() {
+            dryEyeLogs = getAfternoonSpikePresetLogs();
+            renderDryEyeAnalysis();
+            showToast('已載入「每天下午3點乾澀飆高」示範資料！', '🤖');
+        }
+
+        function resetDryLogsToBalanced() {
+            dryEyeLogs = getBalancedPresetLogs();
+            renderDryEyeAnalysis();
+            showToast('已重置為平穩乾澀紀錄', '🌿');
+        }
+
+        function addDryEyeLog() {
+            const hour = parseInt(document.getElementById('dry-log-hour').value, 10);
+            const score = parseInt(document.getElementById('dry-log-score').value, 10);
+            const dropped = document.getElementById('dry-log-dropped').checked;
+
+            dryEyeLogs.push({
+                day: '新增',
+                hour,
+                score,
+                dropped
+            });
+
+            renderDryEyeAnalysis();
+            showToast(`已新增 ${hour}:00 乾澀 ${score} 分紀錄！`, '📝');
+        }
+
+        function computeDryEyeStats() {
+            const slots = [9, 12, 14, 15, 18, 21];
+            const slotStats = slots.map(h => {
+                const matches = dryEyeLogs.filter(item => item.hour === h);
+                const avg = matches.length > 0
+                    ? matches.reduce((sum, cur) => sum + cur.score, 0) / matches.length
+                    : 0;
+                return { hour: h, avg, count: matches.length };
+            });
+
+            // 計算過去兩週（以 14 天基準）平均每日點藥次數
+            const totalDrops = dryEyeLogs.filter(item => item.dropped).length;
+            const avgDailyDrops = (totalDrops / 14).toFixed(1);
+
+            // 找出平均乾澀最高且達預警門檻（>= 3.5 分）的時段
+            const activeSlots = slotStats.filter(s => s.count > 0);
+            let peakSlot = null;
+            if (activeSlots.length > 0) {
+                peakSlot = [...activeSlots].sort((a, b) => b.avg - a.avg)[0];
+            }
+
+            // 判斷整體趨勢（後半段 vs 前半段）
+            const mid = Math.floor(dryEyeLogs.length / 2);
+            const firstHalfAvg = mid > 0
+                ? dryEyeLogs.slice(0, mid).reduce((s, x) => s + x.score, 0) / mid
+                : 0;
+            const secondHalfAvg = dryEyeLogs.length - mid > 0
+                ? dryEyeLogs.slice(mid).reduce((s, x) => s + x.score, 0) / (dryEyeLogs.length - mid)
+                : 0;
+
+            return { slotStats, avgDailyDrops, peakSlot, firstHalfAvg, secondHalfAvg };
+        }
+
+        function renderDryEyeAnalysis() {
+            const { slotStats, avgDailyDrops, peakSlot, firstHalfAvg, secondHalfAvg } = computeDryEyeStats();
+
+            document.getElementById('dry-log-count').textContent = dryEyeLogs.length;
+            document.getElementById('dry-avg-drops').textContent = `近兩週日均點藥：${avgDailyDrops} 次`;
+
+            // 渲染最近紀錄清單
+            const recentList = document.getElementById('dry-log-recent-list');
+            recentList.innerHTML = [...dryEyeLogs].slice(-6).reverse().map(item => `
+                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-xl border border-rosePetal-100">
+                    <span class="font-medium text-rosePetal-800">${item.day}・${String(item.hour).padStart(2, '0')}:00</span>
+                    <span class="font-bold ${item.score >= 4 ? 'text-rosePetal-600' : 'text-rosePetal-900'}">${item.score} 分</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full ${item.dropped ? 'bg-rosePetal-100 text-rosePetal-700' : 'bg-gray-100 text-gray-500'}">
+                        ${item.dropped ? '已點藥' : '未點藥'}
+                    </span>
+                </div>
+            `).join('');
+
+            // 渲染各時段長條圖
+            const chartContainer = document.getElementById('hourly-chart-container');
+            chartContainer.innerHTML = slotStats.map(slot => {
+                const heightPct = slot.count > 0 ? Math.max(14, Math.round((slot.avg / 5) * 100)) : 8;
+                const isHigh = slot.count > 0 && slot.avg >= 3.5;
+                const barColor = slot.count === 0
+                    ? 'bg-rosePetal-100'
+                    : isHigh
+                        ? 'bg-gradient-to-t from-rosePetal-600 to-pink-400 shadow-xs'
+                        : 'bg-gradient-to-t from-rosePetal-400 to-rosePetal-200';
+                const scoreText = slot.count > 0 ? slot.avg.toFixed(1) : '-';
+
+                return `
+                    <div class="flex flex-col items-center h-full justify-end group">
+                        <span class="text-[11px] font-bold mb-1 ${isHigh ? 'text-rosePetal-600' : 'text-rosePetal-800'}">${scoreText}</span>
+                        <div class="w-full max-w-[36px] rounded-t-xl transition-all duration-500 ${barColor}" style="height: ${heightPct}%;"></div>
+                        <span class="text-[11px] font-semibold text-rosePetal-700 mt-1.5">${String(slot.hour).padStart(2, '0')}:00</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 渲染 AI 主動預警卡片
+            const alertBox = document.getElementById('ai-dry-alert-box');
+            if (peakSlot && peakSlot.avg >= 3.5) {
+                const suggestHour = Math.max(0, peakSlot.hour - 1);
+                const suggestTimeText = peakSlot.hour === 15
+                    ? '下午 2 點半'
+                    : `${String(suggestHour).padStart(2, '0')}:30`;
+                alertBox.className = 'rounded-2xl p-4 sm:p-5 border bg-rosePetal-50 border-rosePetal-300 text-rosePetal-900';
+                alertBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-rosePetal-500 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-rosePetal-700 text-sm sm:text-base mb-1">
+                                ⚠️ AI 乾眼惡化預警：${String(peakSlot.hour).padStart(2, '0')}:00 時段平均乾澀達 ${peakSlot.avg.toFixed(1)} 分！
+                            </div>
+                            <p class="text-xs sm:text-sm text-rosePetal-900/90 leading-relaxed">
+                                「你每天${peakSlot.hour >= 12 ? '下午' : '上午'}眼睛最乾，建議 <strong>${suggestTimeText}</strong> 提前點人工淚液並搭配<strong>熱敷 5 分鐘</strong>，搶先穩定淚膜油脂層！」
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                alertBox.className = 'rounded-2xl p-4 sm:p-5 border bg-emerald-50/70 border-emerald-200 text-emerald-950';
+                alertBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
+                            <i class="fa-solid fa-shield-check"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-emerald-800 text-sm sm:text-base mb-1">
+                                ✅ AI 時段分析：目前各時段乾澀分數尚屬平穩
+                            </div>
+                            <p class="text-xs sm:text-sm text-emerald-900/85 leading-relaxed">
+                                尚未偵測到固定時段乾澀飆升（≥ 3.5 分）。你也可以點擊上方「載入下午3點飆高示範資料」或新增高分紀錄，體驗 AI 提前預警提醒！
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            generateClinicCheatSheet();
+        }
+
+        // 防呆一：開封 28 天過期紅燈檢查
+        function setOpenDateDaysAgo(daysAgo) {
+            const target = new Date();
+            target.setHours(0, 0, 0, 0);
+            target.setDate(target.getDate() - daysAgo);
+            const yyyy = target.getFullYear();
+            const mm = String(target.getMonth() + 1).padStart(2, '0');
+            const dd = String(target.getDate()).padStart(2, '0');
+            document.getElementById('eyedrop-open-date').value = `${yyyy}-${mm}-${dd}`;
+            checkEyedropExpiry();
+        }
+
+        function getEyedropDaysElapsed() {
+            const val = document.getElementById('eyedrop-open-date').value;
+            if (!val) return 0;
+            const [y, m, d] = val.split('-').map(Number);
+            const openDate = new Date(y, m - 1, d);
+            openDate.setHours(0, 0, 0, 0);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const diffMs = today.getTime() - openDate.getTime();
+            return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+        }
+
+        function checkEyedropExpiry() {
+            const days = getEyedropDaysElapsed();
+            const badge = document.getElementById('eyedrop-days-badge');
+            const alertBox = document.getElementById('eyedrop-expiry-alert');
+
+            badge.textContent = `已開封 ${days} 天`;
+
+            if (days >= 28) {
+                badge.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-red-100 border border-red-300 text-red-700';
+                alertBox.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium flex items-start gap-2.5 border bg-red-50 border-red-300 text-red-800';
+                alertBox.innerHTML = `
+                    <i class="fa-solid fa-circle-exclamation text-red-600 text-lg mt-0.5 shrink-0"></i>
+                    <div>
+                        <strong class="font-bold">🚨 紅燈警告：藥水已開封滿一個月，請丟棄以免細菌感染！</strong>
+                        <span class="block text-xs mt-0.5 text-red-700">多劑型眼藥水開封超過 28 天容易滋生微生物，請立即更換新瓶以保護角膜安全。</span>
+                    </div>
+                `;
+            } else {
+                const leftDays = 28 - days;
+                badge.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-800';
+                alertBox.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium flex items-start gap-2.5 border bg-emerald-50/80 border-emerald-200 text-emerald-900';
+                alertBox.innerHTML = `
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-lg mt-0.5 shrink-0"></i>
+                    <div>
+                        <strong class="font-bold">效期安全中（距離 28 天建議汰換日還有 ${leftDays} 天）</strong>
+                        <span class="block text-xs mt-0.5 text-emerald-800/80">請保持瓶口清潔，點藥時避免滴管尖端碰觸睫毛、眼皮或手指。</span>
+                    </div>
+                `;
+            }
+
+            generateClinicCheatSheet();
+        }
+
+        // 防呆二：雙藥水 5 分鐘間隔倒數
+        let dualDropInterval = null;
+        let dualDropRemaining = 300;
+
+        function startDualDropInterval(seconds) {
+            clearInterval(dualDropInterval);
+            dualDropRemaining = seconds;
+            document.getElementById('dual-drop-timer').textContent = formatTime(dualDropRemaining);
+            document.getElementById('dual-drop-status').textContent = '間隔倒數中（勿急著點第二瓶）';
+            showToast(seconds === 10 ? '已啟動 10 秒雙藥水間隔演示！' : '已啟動 5 分鐘雙藥水間隔倒數，請先輕壓鼻淚管 1 分鐘！', '💧');
+
+            dualDropInterval = setInterval(() => {
+                dualDropRemaining--;
+                document.getElementById('dual-drop-timer').textContent = formatTime(Math.max(0, dualDropRemaining));
+
+                if (dualDropRemaining <= 0) {
+                    clearInterval(dualDropInterval);
+                    document.getElementById('dual-drop-status').textContent = '✅ 已滿間隔，可點第二瓶！';
+                    showToast('5 分鐘間隔完成，現在可以點第二瓶眼藥水囉！', '🌸');
+                }
+            }, 1000);
+        }
+
+        function resetDualDropInterval() {
+            clearInterval(dualDropInterval);
+            dualDropRemaining = 300;
+            document.getElementById('dual-drop-timer').textContent = '05:00';
+            document.getElementById('dual-drop-status').textContent = '尚未點第一瓶';
+        }
+
+        // 3. AI 眼科回診小抄：自動濃縮成 3 句話報告
+        let currentCheatSheetText = '';
+
+        function generateClinicCheatSheet() {
+            const { avgDailyDrops, peakSlot, firstHalfAvg, secondHalfAvg } = computeDryEyeStats();
+            const daysElapsed = getEyedropDaysElapsed();
+
+            // 第 1 句：每日人工淚液使用次數與重點時段乾澀分數
+            const peakText = peakSlot && peakSlot.count > 0
+                ? `但${peakSlot.hour >= 12 ? '下午' : '上午'}${peakSlot.hour}點乾澀分數仍達 ${peakSlot.avg.toFixed(1)} 分`
+                : '整體乾澀分數維持在可控範圍';
+            const sentence1 = `1. 過去兩週平均每天點 ${avgDailyDrops} 次人工淚液，${peakText}。`;
+
+            // 第 2 句：乾澀度變化曲線與防呆提醒
+            let trendText = '乾澀度變化曲線相對平穩';
+            if (secondHalfAvg - firstHalfAvg >= 0.6) {
+                trendText = `近期乾澀不適分數呈上升趨勢（由前期平均 ${firstHalfAvg.toFixed(1)} 分升至近期 ${secondHalfAvg.toFixed(1)} 分）`;
+            } else if (firstHalfAvg - secondHalfAvg >= 0.6) {
+                trendText = `近期乾澀不適分數有改善趨勢（由前期平均 ${firstHalfAvg.toFixed(1)} 分降至近期 ${secondHalfAvg.toFixed(1)} 分）`;
+            }
+            const expiryNote = daysElapsed >= 28 ? '，且目前藥水已開封滿 28 天需汰換' : '';
+            const sentence2 = `2. 資料庫顯示${trendText}${expiryNote}。`;
+
+            // 第 3 句：給醫師的臨床評估建議
+            const sentence3 = peakSlot && peakSlot.avg >= 3.5
+                ? `3. 建議請醫師評估是否調整藥物種類、合併瞼板腺/熱敷照護或安排下午時段提前用藥。`
+                : `3. 建議請醫師評估現行保濕與用眼習慣是否足夠，並確認淚膜與眼表健康狀態。`;
+
+            currentCheatSheetText = `${sentence1}\n${sentence2}\n${sentence3}`;
+
+            document.getElementById('clinic-cheat-sheet').innerHTML = `
+                <p class="text-xs sm:text-sm text-rosePetal-950 font-medium leading-relaxed">${sentence1}</p>
+                <p class="text-xs sm:text-sm text-rosePetal-950 font-medium leading-relaxed">${sentence2}</p>
+                <p class="text-xs sm:text-sm text-rosePetal-700 font-bold leading-relaxed">${sentence3}</p>
+            `;
+        }
+
+        function copyClinicCheatSheet() {
+            if (!currentCheatSheetText) generateClinicCheatSheet();
+
+            // 使用相容於 iFrame 的 execCommand 複製文字
+            const textarea = document.createElement('textarea');
+            textarea.value = currentCheatSheetText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製 3 句話回診小抄，可直接貼給醫師看！', '📋');
+            } catch (err) {
+                showToast('請長按上方文字手動複製回診小抄', '💡');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // 頁面載入後初始化預設內容
+        window.addEventListener('DOMContentLoaded', () => {
+            renderEncyclopedia('all');
+            renderIshiharaQuestion();
+            selectNutrient('lutein', null);
+            dryEyeLogs = getAfternoonSpikePresetLogs();
+            renderDryEyeAnalysis();
+            setOpenDateDaysAgo(12);
+        });
+    </script>
+</body>
+</html>
